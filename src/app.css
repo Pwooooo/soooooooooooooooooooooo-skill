@@ -1,0 +1,260 @@
+@layer reset, tokens, global, components, composition, utility;
+
+@layer reset {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	button,
+	input,
+	select {
+		font: inherit;
+		color: inherit;
+		border: none;
+		outline: none;
+	}
+}
+
+@layer tokens {
+	:root {
+		--background: #0a0a0a;
+		--bg: var(--background);
+		--card: #111111;
+		--surface-nav: var(--card);
+		--surface-1: #131313;
+		--surface-2: #181818;
+		--surface-3: #1e1e1e;
+		--surface-hover: #222222;
+
+		--foreground: #ffffff;
+		--fg: var(--foreground);
+		--fg-muted: #8a8a8a;
+		--fg-subtle: #636363;
+		--ring: #fff3;
+
+		--primary: oklch(54.771% 0.21741 22.64);
+		--destructive: #ef4444;
+		--sky: #e0f2fe;
+		--sky-mid: #bae6fd;
+		--action: #bae6fd;
+		--accent-blue: #cfe8ff;
+		--accent-green: #e0f2fe;
+
+		--shape-button: 4px;
+		--radius-xs: 4px;
+		--radius-sm: 6px;
+		--radius: 8px;
+		--radius-md: 10px;
+		--radius-pill: 999px;
+
+		--ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+		--transition-fast: 150ms var(--ease-in-out);
+
+		--font-default: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+		--font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+		/* Luduvo 1:1 button gradient tokens */
+		--button-primary-gradient-top: oklch(from var(--primary) calc(l + 0.10012) calc(c + 0.00062) calc(h - 0.0927));
+		--button-primary-gradient-bottom: var(--primary);
+		--button-primary-gradient-hover-top: oklch(from var(--primary) calc(l + 0.12) c h);
+		--button-primary-gradient-hover-bottom: oklch(from var(--primary) calc(l + 0.02) c h);
+
+		--button-destructive-gradient-top: oklch(from var(--destructive) calc(l + 0.1) c h);
+		--button-destructive-gradient-bottom: var(--destructive);
+		--button-destructive-gradient-stroke: oklch(from var(--destructive) calc(l + 0.05) c h);
+		--button-destructive-gradient-hover-top: oklch(from var(--destructive) calc(l + 0.12) c h);
+		--button-destructive-gradient-hover-bottom: oklch(from var(--destructive) calc(l + 0.02) c h);
+		--button-destructive-gradient-hover-stroke: oklch(from var(--destructive) calc(l + 0.07) c h);
+
+		--button-action-gradient-top: #eef8ff;
+		--button-action-gradient-bottom: #c4e4ff;
+		--button-action-gradient-stroke: #dff1ff;
+		--button-action-gradient-hover-top: #ffffff;
+		--button-action-gradient-hover-bottom: #d6ecff;
+		--button-action-gradient-hover-stroke: #f0f9ff;
+	}
+}
+
+@layer global {
+	html,
+	body {
+		height: 100%;
+		background: var(--background);
+		color: var(--foreground);
+		font-family: var(--font-default);
+		font-size: 14px;
+		line-height: 1.45;
+		overflow-x: hidden;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	* {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	*::-webkit-scrollbar {
+		display: none;
+		width: 0;
+		height: 0;
+	}
+}
+
+@layer components {
+	/* Luduvo 1:1 button design */
+	:is([data-slot='button'], .ui-button) {
+		cursor: pointer;
+		justify-content: center;
+		align-items: center;
+		gap: 0.5rem;
+		white-space: nowrap;
+		border-radius: var(--shape-button);
+		height: 2.5rem;
+		padding-inline: 1rem;
+		font-weight: 500;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		outline: none;
+		flex-shrink: 0;
+		background-color: var(--surface-2);
+		color: var(--foreground);
+		border: 1px solid transparent;
+		transition:
+			background 0.15s var(--ease-in-out),
+			border-color 0.15s var(--ease-in-out),
+			box-shadow 0.15s var(--ease-in-out),
+			color 0.15s var(--ease-in-out);
+		display: inline-flex;
+		position: relative;
+	}
+
+	:is([data-slot='button'], .ui-button):hover {
+		background-color: var(--surface-hover);
+	}
+
+	:is([data-slot='button'], .ui-button):focus-visible {
+		box-shadow:
+			0 0 0 1px var(--background),
+			0 0 0 3px var(--ring);
+	}
+
+	:is([data-slot='button'], .ui-button):disabled {
+		pointer-events: none;
+		opacity: 0.64;
+	}
+
+	:is([data-slot='button'], .ui-button) svg {
+		pointer-events: none;
+		flex-shrink: 0;
+		margin-inline: -0.125rem;
+		width: 1rem;
+		height: 1rem;
+		opacity: 0.8;
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='destructive'] {
+		background-color: transparent;
+		background-image: linear-gradient(
+			to bottom,
+			var(--button-destructive-gradient-top),
+			var(--button-destructive-gradient-bottom)
+		);
+		border: 1px solid var(--button-destructive-gradient-stroke);
+		color: #ffffff;
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='destructive']:hover {
+		background-image: linear-gradient(
+			to bottom,
+			var(--button-destructive-gradient-hover-top),
+			var(--button-destructive-gradient-hover-bottom)
+		);
+		border-color: var(--button-destructive-gradient-hover-stroke);
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='default'] {
+		background-color: transparent;
+		background-image: linear-gradient(
+			to bottom,
+			var(--button-primary-gradient-top),
+			var(--button-primary-gradient-bottom)
+		);
+		background-origin: border-box;
+		border: 1px solid transparent;
+		color: #ffffff;
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='default']:hover {
+		background-image: linear-gradient(
+			to bottom,
+			var(--button-primary-gradient-hover-top),
+			var(--button-primary-gradient-hover-bottom)
+		);
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='action'] {
+		background-color: transparent;
+		background-image: linear-gradient(
+			to bottom,
+			var(--button-action-gradient-top),
+			var(--button-action-gradient-bottom)
+		);
+		border: 1px solid var(--button-action-gradient-stroke);
+		color: #090d12;
+		font-weight: 600;
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='action']:hover {
+		background-image: linear-gradient(
+			to bottom,
+			var(--button-action-gradient-hover-top),
+			var(--button-action-gradient-hover-bottom)
+		);
+		border-color: var(--button-action-gradient-hover-stroke);
+		box-shadow: 0 2px 12px rgba(186, 230, 253, 0.24);
+	}
+
+	:is([data-slot='button'], .ui-button)[data-variant='action']:active {
+		background-image: linear-gradient(to bottom, #cfe9ff, #add7ff);
+		border-color: #bfe0ff;
+	}
+
+	.ui-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.18rem 0.55rem;
+		border-radius: var(--radius-xs);
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		background: var(--surface-3);
+		color: var(--fg-muted);
+	}
+
+	.ui-badge[data-tone='live'] {
+		color: #e0f2fe;
+		background: rgba(186, 230, 253, 0.16);
+	}
+
+	.ui-badge[data-tone='route'] {
+		color: #dff1ff;
+		background: rgba(186, 230, 253, 0.14);
+	}
+}
+
+@layer utility {
+	.tabular-nums {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.muted {
+		color: var(--fg-muted);
+	}
+}
