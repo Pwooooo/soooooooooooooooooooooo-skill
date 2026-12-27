@@ -1,17 +1,22 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 	import {
+		IconBell,
 		IconBolt,
+		IconBrandApple,
+		IconBrandWindows,
 		IconCheck,
 		IconCpu,
 		IconDownload,
 		IconEye,
 		IconEyeOff,
 		IconGitBranch,
+		IconPlus,
 		IconRoute,
 		IconSearch,
 		IconServer,
 		IconShieldCheck,
+		IconTerminal2,
 		IconUser,
 		IconX
 	} from '@tabler/icons-svelte';
@@ -33,6 +38,13 @@
 		password: '',
 		agreeTerms: false
 	});
+
+	// Interactive peeking app preview cards (just like ExitLag's Connections preview)
+	let previewConnections = $state([
+		{ id: 'fortnite', name: 'Fortnite', sub: 'Automatic server · 15 ms', image: '/games/fortnite.jpg', enabled: true },
+		{ id: 'valorant', name: 'Valorant', sub: 'Frankfurt + Amsterdam · 14 ms', image: '/games/valorant.jpg', enabled: true },
+		{ id: 'roblox', name: 'Roblox', sub: 'Optimal edge · 18 ms', image: '/games/roblox.jpg', enabled: true }
+	]);
 
 	function assetUrl(path: string): string {
 		return path.startsWith('/') ? `${base}${path}` : path;
@@ -103,13 +115,13 @@
 			seed = (seed * 1664525 + 1013904223) >>> 0;
 			return seed / 4294967296;
 		};
-		for (let i = 0; i < 85; i++) {
+		for (let i = 0; i < 80; i++) {
 			stars.push({
 				x: Math.floor(rand() * W),
 				y: Math.floor(rand() * H),
 				phase: rand() * Math.PI * 2,
-				speed: 0.5 + rand() * 1.1,
-				peak: 0.18 + rand() * 0.45
+				speed: 0.45 + rand() * 0.9,
+				peak: 0.14 + rand() * 0.36
 			});
 		}
 
@@ -122,38 +134,36 @@
 			raf = requestAnimationFrame(render);
 			if (now - last < 42) return;
 			last = now;
-			const t = now * 0.00045;
-			const cx = W * 0.74 + Math.sin(t * 0.7) * 6;
-			const cy = H * 0.38 + Math.cos(t * 0.5) * 4;
+			const t = now * 0.0004;
+			const cx = W * 0.5 + Math.sin(t * 0.6) * 5;
+			const cy = H * 0.24 + Math.cos(t * 0.5) * 3;
 
 			for (let y = 0; y < H; y++) {
-				const ny = y / H;
-				const horizon = Math.max(0, (ny - 0.55) / 0.45) * 0.2;
 				for (let x = 0; x < W; x++) {
-					const dx = (x - cx) / (W * 0.34);
-					const dy = (y - cy) / (H * 0.54);
+					const dx = (x - cx) / (W * 0.36);
+					const dy = (y - cy) / (H * 0.52);
 					const dist = Math.sqrt(dx * dx + dy * dy);
-					const halo = Math.max(0, 1 - dist) * 0.34;
-					const wave = (Math.sin(x * 0.045 + t * 1.2) * Math.cos(y * 0.055 - t * 0.9) + 1) * 0.03;
-					const intensity = Math.min(1, halo + horizon + wave);
+					const halo = Math.max(0, 1 - dist) * 0.28;
+					const wave = (Math.sin(x * 0.04 + t) * Math.cos(y * 0.05 - t * 0.8) + 1) * 0.02;
+					const intensity = Math.min(1, halo + wave);
 					const threshold = (bayer[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 					const idx = (y * W + x) * 4;
 					if (intensity > threshold) {
 						data[idx] = 205;
 						data[idx + 1] = 228;
 						data[idx + 2] = 250;
-						data[idx + 3] = 28;
+						data[idx + 3] = 22;
 					} else {
 						data[idx] = 10;
 						data[idx + 1] = 10;
-						data[idx + 2] = 12;
+						data[idx + 2] = 11;
 						data[idx + 3] = 255;
 					}
 				}
 			}
 
 			for (const s of stars) {
-				const twinkle = (Math.sin(now * 0.0014 * s.speed + s.phase) + 1) * 0.5;
+				const twinkle = (Math.sin(now * 0.0013 * s.speed + s.phase) + 1) * 0.5;
 				const alpha = Math.round(twinkle * s.peak * 255);
 				if (alpha > 18) {
 					const idx = (s.y * W + s.x) * 4;
@@ -173,7 +183,7 @@
 </script>
 
 <div class="web-shell">
-	<!-- Luduvo-style Borderless Top Navigation Bar -->
+	<!-- Luduvo-exact Borderless Top Bar (Image 1) -->
 	<header class="topnav">
 		<div class="topnav-inner">
 			<div class="topnav-left">
@@ -182,9 +192,11 @@
 				</a>
 				<nav class="nav-links" aria-label="Primary">
 					<a href="#top" class="nav-link" data-active="true">Home</a>
-					<a href="#multipath" class="nav-link">Multipath</a>
-					<a href="#games" class="nav-link">Games ({gameProfiles.length})</a>
+					<a href="#multipath" class="nav-link">Product</a>
 					<a href="#download" class="nav-link">Download</a>
+					<a href="#games" class="nav-link">Games</a>
+					<a href="#pricing" class="nav-link">Pricing</a>
+					<a href="#support" class="nav-link">Support</a>
 				</nav>
 			</div>
 
@@ -193,12 +205,12 @@
 					<input
 						type="search"
 						class="web-topnav-search-input"
-						placeholder="Search 149 supported games"
+						placeholder="Search Vynx"
 						bind:value={searchQuery}
 						onfocus={() => {
 							document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' });
 						}}
-						aria-label="Search supported games"
+						aria-label="Search Vynx"
 					/>
 					<a href="#games" class="web-topnav-search-submit" aria-label="Search">
 						<IconSearch size={16} stroke={2} />
@@ -208,6 +220,14 @@
 
 			<div class="topnav-right">
 				{#if signedInUser}
+					<span class="stat-item tabular-nums">
+						<IconBolt size={14} />
+						<span>14</span>
+					</span>
+					<span class="bell-wrap">
+						<IconBell size={17} />
+						<span class="notif-badge">2</span>
+					</span>
 					<div class="user-chip">
 						<span class="avatar-circle"><IconUser size={15} /></span>
 						<span>{signedInUser.username}</span>
@@ -240,63 +260,92 @@
 		</div>
 	</header>
 
-	<!-- Full-Bleed Bayer-Dithered Hero + Upper-Body Mascot -->
-	<section id="top" class="hero">
+	<!-- Centered Hero Stage + Peeking Connections Preview (Image 2) -->
+	<section id="top" class="hero-stage">
 		<canvas bind:this={heroCanvas} class="hero-canvas" aria-hidden="true"></canvas>
 
-		<div class="hero-grid">
-			<div class="hero-copy">
-				<span class="ui-badge" data-tone="live">RUST MULTIPATH ENGINE · WINDOWS DESKTOP</span>
-				<h1>Lower ping. Zero packet loss. Built for competitive play.</h1>
-				<p class="hero-sub">
-					Vynx duplicates your game's UDP frames across multiple low-jitter edge relays
-					simultaneously, deduplicating in O(1) with zero-RTT XOR error recovery and seamless
-					mid-match failover.
-				</p>
+		<!-- Subtle orbital route arcs on left edge -->
+		<svg class="orbit-arcs" viewBox="0 0 600 720" fill="none" aria-hidden="true">
+			<circle cx="-120" cy="360" r="320" stroke="rgba(186,230,253,0.12)" stroke-width="1" />
+			<circle cx="-120" cy="360" r="460" stroke="rgba(186,230,253,0.07)" stroke-width="1" />
+			<circle cx="152" cy="192" r="3" fill="#e0f2fe" />
+			<circle cx="298" cy="170" r="2.5" fill="#bae6fd" />
+		</svg>
 
-				<div class="hero-cta-row">
-					<a href="#download" class="ui-button" data-slot="button" data-variant="action">
-						<IconDownload size={16} />
-						Download Vynx for Windows
+		<div class="hero-center">
+			<div class="hero-app-badge">
+				<img src={assetUrl('/vynx-icon.png')} alt="Vynx" class="hero-app-icon" />
+			</div>
+
+			<h1 class="hero-title">
+				The real and powerful<br />Game-Changer
+			</h1>
+
+			<p class="hero-subtitle">
+				Download the new Vynx for <strong>Windows 10</strong> (64-Bit) or higher.
+			</p>
+
+			<div class="hero-download-stack">
+				<a href="#download" class="ui-button hero-win-btn" data-slot="button" data-variant="action">
+					<IconBrandWindows size={17} />
+					Download for Windows
+				</a>
+
+				<div class="platform-pills">
+					<a href="#download" class="platform-pill">
+						<IconBrandApple size={15} />
+						<span>macOS (Soon)</span>
 					</a>
-					<button
-						type="button"
-						class="ui-button"
-						data-slot="button"
-						onclick={() => {
-							authMode = 'signup';
-							authOpen = true;
-						}}
-					>
-						Create Free Account
-					</button>
-				</div>
-
-				<div class="hero-stats tabular-nums">
-					<div class="stat-box">
-						<span>Supported Games</span>
-						<strong>{gameProfiles.length}</strong>
-					</div>
-					<div class="stat-box">
-						<span>Desktop Footprint</span>
-						<strong>~8.5 MB</strong>
-					</div>
-					<div class="stat-box">
-						<span>Packet Recovery</span>
-						<strong>Zero-RTT FEC</strong>
-					</div>
+					<a href="#download" class="platform-pill">
+						<IconTerminal2 size={15} />
+						<span>Linux Relay</span>
+					</a>
+					<a href="#games" class="platform-pill">
+						<IconRoute size={15} />
+						<span>{gameProfiles.length} Games</span>
+					</a>
 				</div>
 			</div>
 
-			<div class="hero-mascot-wrap">
-				<img src={assetUrl('/vynx-mascot.png')} alt="Vynx Mascot" class="hero-mascot" />
-				<div class="mascot-fade" aria-hidden="true"></div>
+			<!-- Live Peeking App Window Preview ("Connections") -->
+			<div class="app-preview">
+				<div class="preview-header">
+					<span class="preview-title">Connections</span>
+					<span class="ui-badge" data-tone="live">MULTIPATH LIVE</span>
+				</div>
+
+				<div class="preview-grid">
+					{#each previewConnections as item (item.id)}
+						<div class="preview-card" data-on={item.enabled}>
+							<img src={assetUrl(item.image)} alt={item.name} class="preview-thumb" />
+							<div class="preview-info">
+								<strong>{item.name}</strong>
+								<span>{item.sub}</span>
+							</div>
+							<button
+								type="button"
+								class="sq-toggle"
+								role="switch"
+								aria-checked={item.enabled}
+								aria-label={`Toggle ${item.name}`}
+								data-on={item.enabled}
+								onclick={() => (item.enabled = !item.enabled)}
+							>
+								<span class="sq-knob"></span>
+							</button>
+						</div>
+					{/each}
+
+					<a href="#games" class="preview-add" aria-label="Browse all 149 games">
+						<IconPlus size={20} />
+					</a>
+				</div>
 			</div>
 		</div>
 	</section>
 
 	<main class="web-main">
-		<!-- Interactive Multipath Architecture Section -->
+		<!-- Multipath Engine Section -->
 		<section id="multipath" class="section">
 			<div class="section-head">
 				<div>
@@ -449,34 +498,65 @@
 			{/if}
 		</section>
 
+		<!-- Pricing / Tiers -->
+		<section id="pricing" class="section">
+			<div class="section-head">
+				<div>
+					<h2>Simple, transparent tiers</h2>
+					<p class="muted">Start free or self-host your own edge relays with zero lock-in.</p>
+				</div>
+			</div>
+
+			<div class="card-grid">
+				<div class="feature-card">
+					<span class="ui-badge">STARTER</span>
+					<h3>Free</h3>
+					<p class="price-val">$0 <span class="muted">/ month</span></p>
+					<p class="card-desc">PC Boost suite, Network Analyzer, DNS Optimizer, and local `vynx-relay` support.</p>
+				</div>
+
+				<div class="feature-card pro-card">
+					<span class="ui-badge" data-tone="live">MOST POPULAR</span>
+					<h3>Vynx Pro</h3>
+					<p class="price-val">$4.99 <span class="muted">/ month</span></p>
+					<p class="card-desc">Full 2× &amp; 3× simultaneous global multipath mesh, Zero-RTT XOR FEC, and Multi Internet bonding.</p>
+				</div>
+
+				<div class="feature-card">
+					<span class="ui-badge">OPEN ENGINE</span>
+					<h3>Self-Host Relay</h3>
+					<p class="price-val">$0 <span class="muted">/ your VPS</span></p>
+					<p class="card-desc">Run `vynx-relay` on Hetzner, OVH, or Vultr with full multipath deduplication and custom endpoints.</p>
+				</div>
+			</div>
+		</section>
+
 		<!-- Download CTA -->
 		<section id="download" class="download-banner">
 			<div class="download-copy">
 				<h2>Ready to lock your route?</h2>
 				<p class="muted">
-					Download the standalone Windows desktop client (`vynx-desktop.exe`) or deploy your own
-					`vynx-relay` edge server in seconds.
+					Download the standalone Windows desktop client (`vynx-desktop.exe`) — 8.5 MB, zero bloat,
+					instant setup.
 				</p>
 			</div>
-			<div class="download-actions">
-				<button
-					type="button"
-					class="ui-button"
-					data-slot="button"
-					data-variant="action"
-					onclick={() => {
-						authMode = 'signup';
-						authOpen = true;
-					}}
-				>
-					<IconDownload size={16} />
-					Get Vynx Desktop (Win 10/11)
-				</button>
-			</div>
+			<button
+				type="button"
+				class="ui-button"
+				data-slot="button"
+				data-variant="action"
+				onclick={() => {
+					authMode = 'signup';
+					authOpen = true;
+				}}
+			>
+				<IconDownload size={16} />
+				Download for Windows
+			</button>
 		</section>
 	</main>
 
-	<footer class="web-footer">
+	<footer id="support" class="web-footer">
 		<div class="footer-inner">
 			<div class="footer-brand">
 				<img src={assetUrl('/vynx-icon.png')} alt="Vynx" class="brand-logo" />
@@ -593,16 +673,17 @@
 <style>
 	.web-shell {
 		min-height: 100vh;
-		background: var(--bg);
-		color: var(--fg);
+		background: #0a0a0a;
+		color: #ffffff;
 	}
 
+	/* Luduvo-exact Top Navigation Bar */
 	.topnav {
 		position: sticky;
 		top: 0;
 		z-index: 30;
 		height: 3.75rem;
-		background: rgba(17, 17, 17, 0.92);
+		background: rgba(17, 17, 17, 0.94);
 		backdrop-filter: blur(12px);
 		display: flex;
 		align-items: center;
@@ -644,7 +725,7 @@
 
 	.nav-link {
 		background: transparent;
-		color: var(--fg-muted);
+		color: #8a8a8a;
 		text-decoration: none;
 		font-size: 13.5px;
 		font-weight: 500;
@@ -655,6 +736,10 @@
 	.nav-link:hover,
 	.nav-link[data-active='true'] {
 		color: #ffffff;
+	}
+
+	.nav-link[data-active='true'] {
+		font-weight: 600;
 	}
 
 	.topnav-center {
@@ -718,7 +803,37 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 0.9rem;
+		gap: 0.95rem;
+	}
+
+	.stat-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		color: #8a8a8a;
+		font-size: 13px;
+	}
+
+	.bell-wrap {
+		position: relative;
+		display: inline-flex;
+		color: #8a8a8a;
+	}
+
+	.notif-badge {
+		position: absolute;
+		top: -5px;
+		right: -6px;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		border-radius: 5px;
+		background: #cfe8ff;
+		color: #090d12;
+		font-size: 10px;
+		font-weight: 700;
+		display: grid;
+		place-items: center;
 	}
 
 	.user-chip {
@@ -738,13 +853,11 @@
 		place-items: center;
 	}
 
-	/* Hero */
-	.hero {
+	/* Centered ExitLag-inspired Hero Stage */
+	.hero-stage {
 		position: relative;
 		overflow: hidden;
-		min-height: 560px;
-		display: flex;
-		align-items: stretch;
+		padding: 4.5rem 1.5rem 0;
 	}
 
 	.hero-canvas {
@@ -757,120 +870,219 @@
 		z-index: 0;
 	}
 
-	.hero-grid {
+	.orbit-arcs {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 480px;
+		height: 620px;
+		pointer-events: none;
+		z-index: 1;
+	}
+
+	.hero-center {
 		position: relative;
 		z-index: 2;
-		max-width: 1180px;
-		width: 100%;
+		max-width: 980px;
 		margin: 0 auto;
-		padding: 3.5rem 1.5rem 0;
-		display: grid;
-		grid-template-columns: 1.15fr 0.95fr;
-		gap: 2rem;
-		align-items: center;
-	}
-
-	@media (max-width: 900px) {
-		.topnav-inner {
-			grid-template-columns: auto 1fr auto;
-		}
-		.topnav-center {
-			display: none;
-		}
-		.hero-grid {
-			grid-template-columns: 1fr;
-			padding-bottom: 3rem;
-		}
-		.hero-mascot-wrap {
-			display: none;
-		}
-	}
-
-	.hero-copy {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
-		gap: 1.15rem;
-		padding-bottom: 3.5rem;
+		align-items: center;
+		text-align: center;
 	}
 
-	h1 {
-		font-size: clamp(2.1rem, 4vw, 3.1rem);
+	.hero-app-badge {
+		width: 64px;
+		height: 64px;
+		border-radius: 14px;
+		background: linear-gradient(180deg, #1b222c 0%, #10141a 100%);
+		box-shadow: 0 10px 32px rgba(186, 230, 253, 0.14);
+		display: grid;
+		place-items: center;
+		margin-bottom: 1.5rem;
+	}
+
+	.hero-app-icon {
+		width: 34px;
+		height: 34px;
+		object-fit: contain;
+	}
+
+	.hero-title {
+		font-size: clamp(2.25rem, 4.5vw, 3.25rem);
 		font-weight: 700;
 		letter-spacing: -0.03em;
-		line-height: 1.08;
+		line-height: 1.1;
+		color: #ffffff;
+		margin-bottom: 0.9rem;
 	}
 
-	.hero-sub {
-		max-width: 540px;
-		font-size: 15px;
-		color: var(--fg-muted);
-		line-height: 1.6;
+	.hero-subtitle {
+		font-size: 14.5px;
+		color: #8a8a8a;
+		margin-bottom: 1.75rem;
 	}
 
-	.hero-cta-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-
-	.hero-cta-row a {
-		text-decoration: none;
-	}
-
-	.hero-stats {
-		display: flex;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-		margin-top: 0.5rem;
-	}
-
-	.stat-box {
-		background: rgba(18, 18, 20, 0.85);
-		border-radius: var(--radius);
-		padding: 0.7rem 1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-
-	.stat-box span {
-		font-size: 11px;
-		color: var(--fg-muted);
-	}
-
-	.stat-box strong {
-		font-size: 1.05rem;
+	.hero-subtitle strong {
+		color: #ffffff;
 		font-weight: 600;
 	}
 
-	.hero-mascot-wrap {
-		position: relative;
-		height: 540px;
-		overflow: hidden;
+	.hero-download-stack {
 		display: flex;
-		align-items: flex-end;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.85rem;
+		margin-bottom: 3.5rem;
+	}
+
+	.hero-win-btn {
+		min-width: 240px;
+		height: 44px;
+		font-size: 14.5px;
+		text-decoration: none;
+	}
+
+	.platform-pills {
+		display: flex;
+		align-items: center;
 		justify-content: center;
+		gap: 0.55rem;
+		flex-wrap: wrap;
 	}
 
-	.hero-mascot {
-		height: 920px;
-		width: auto;
-		max-width: none;
-		margin-bottom: -410px;
-		object-fit: contain;
-		filter: drop-shadow(0 14px 36px rgba(186, 230, 253, 0.14));
-		user-select: none;
-		pointer-events: none;
+	.platform-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 34px;
+		padding: 0 0.85rem;
+		border-radius: 6px;
+		background: #141416;
+		color: #d4d4d8;
+		font-size: 12.5px;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background var(--transition-fast),
+			color var(--transition-fast);
 	}
 
-	.mascot-fade {
-		position: absolute;
-		inset: auto 0 0 0;
-		height: 22%;
-		background: linear-gradient(to top, #0a0a0a 0%, transparent 100%);
-		pointer-events: none;
+	.platform-pill:hover {
+		background: #1e1e22;
+		color: #ffffff;
+	}
+
+	/* Peeking Live App Preview Window */
+	.app-preview {
+		width: 100%;
+		border-radius: 14px 14px 0 0;
+		background:
+			radial-gradient(circle at 50% 0%, rgba(186, 230, 253, 0.1), transparent 55%),
+			#111113;
+		padding: 1.4rem 1.5rem 1.75rem;
+		text-align: left;
+		display: flex;
+		flex-direction: column;
+		gap: 1.1rem;
+		box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+	}
+
+	.preview-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.preview-title {
+		font-size: 15px;
+		font-weight: 600;
+		color: #ffffff;
+	}
+
+	.preview-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	@media (max-width: 880px) {
+		.topnav-center {
+			display: none;
+		}
+		.preview-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (max-width: 540px) {
+		.preview-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.preview-card {
+		background: #17171a;
+		border-radius: 10px;
+		padding: 0.85rem 0.95rem;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		transition: background var(--transition-fast);
+	}
+
+	.preview-card:hover {
+		background: #1d1d21;
+	}
+
+	.preview-thumb {
+		width: 34px;
+		height: 34px;
+		border-radius: 6px;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.preview-info {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+	}
+
+	.preview-info strong {
+		font-size: 13px;
+		font-weight: 600;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.preview-info span {
+		font-size: 11px;
+		color: #8a8a8a;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.preview-add {
+		background: #151518;
+		border-radius: 10px;
+		color: #8a8a8a;
+		display: grid;
+		place-items: center;
+		min-height: 62px;
+		text-decoration: none;
+		transition:
+			background var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.preview-add:hover {
+		background: #1e1e22;
+		color: #ffffff;
 	}
 
 	/* Main Sections */
@@ -878,7 +1090,7 @@
 		max-width: 1180px;
 		width: 100%;
 		margin: 0 auto;
-		padding: 3rem 1.5rem 4rem;
+		padding: 3.5rem 1.5rem 4rem;
 		display: flex;
 		flex-direction: column;
 		gap: 4rem;
@@ -1003,7 +1215,25 @@
 		padding: 1.25rem;
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
 		gap: 0.7rem;
+	}
+
+	.pro-card {
+		background:
+			radial-gradient(circle at 80% 0%, rgba(186, 230, 253, 0.12), transparent 60%),
+			linear-gradient(180deg, #16181d 0%, #121317 100%);
+	}
+
+	.price-val {
+		font-size: 1.65rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.price-val span {
+		font-size: 13px;
+		font-weight: 500;
 	}
 
 	.card-icon {
@@ -1113,6 +1343,37 @@
 		align-items: center;
 		gap: 0.6rem;
 		font-weight: 600;
+	}
+
+	/* Rounded-square toggle */
+	.sq-toggle {
+		width: 20px;
+		height: 20px;
+		border-radius: 5px;
+		background: transparent;
+		border: 2px solid #4c4c54;
+		display: inline-grid;
+		place-items: center;
+		flex-shrink: 0;
+		cursor: pointer;
+		transition: border-color 0.14s var(--ease-in-out);
+	}
+
+	.sq-toggle[data-on='true'] {
+		border-color: #e0f2fe;
+	}
+
+	.sq-knob {
+		width: 9px;
+		height: 9px;
+		border-radius: 2px;
+		background: #e0f2fe;
+		transform: scale(0);
+		transition: transform 0.14s var(--ease-in-out);
+	}
+
+	.sq-toggle[data-on='true'] .sq-knob {
+		transform: scale(1);
 	}
 
 	/* Auth Modal */
@@ -1233,33 +1494,6 @@
 		text-align: left;
 		font-size: 12.5px;
 		cursor: pointer;
-	}
-
-	.sq-toggle {
-		width: 18px;
-		height: 18px;
-		border-radius: 5px;
-		border: 2px solid #4c4c54;
-		display: inline-grid;
-		place-items: center;
-		flex-shrink: 0;
-	}
-
-	.sq-toggle[data-on='true'] {
-		border-color: #e0f2fe;
-	}
-
-	.sq-knob {
-		width: 8px;
-		height: 8px;
-		border-radius: 2px;
-		background: #e0f2fe;
-		transform: scale(0);
-		transition: transform 0.14s var(--ease-in-out);
-	}
-
-	.sq-toggle[data-on='true'] .sq-knob {
-		transform: scale(1);
 	}
 
 	.full-btn {
