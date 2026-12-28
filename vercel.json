@@ -1,4 +1,5 @@
 {
-  "installCommand": "npm install --include=dev",
-  "buildCommand": "npm run build"
+  "framework": "sveltekit-1",
+  "installCommand": "npm install --include=dev --no-audit --no-fund",
+  "buildCommand": "npm install --include=dev --no-audit --no-fund && ./node_modules/.bin/vite build"
 }
